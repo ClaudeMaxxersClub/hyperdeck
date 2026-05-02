@@ -1,0 +1,6 @@
+.env
+node_modules/
+_bmad/
+playwright-report/
+test-results/
+*.log

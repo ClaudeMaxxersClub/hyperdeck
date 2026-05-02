@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Deck Editor — Invigilo</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ===== LEFT SIDEBAR ===== -->
+<div id="sidebar-left">
+
+  <div id="folder-bar">
+    <button id="btn-open-file" title="Open a single HTML file">Open File</button>
+    <button id="btn-open-folder" title="Browse a folder of decks">Open Folder</button>
+  </div>
+
+  <div id="folder-label"></div>
+
+  <div id="file-list-wrap">
+    <div id="file-list-empty" class="empty-state">
+      <span>No folder open</span>
+      <small>Click "Open Folder" to browse your decks</small>
+    </div>
+    <div id="file-list"></div>
+  </div>
+
+  <div id="slide-list-section">
+    <div id="slide-list-header">Slides</div>
+    <div id="slide-list"></div>
+  </div>
+
+</div>
+
+<!-- ===== CENTER ===== -->
+<div id="editor-main">
+
+  <div id="toolbar">
+    <div id="toolbar-left">
+      <button id="btn-undo" class="nav-btn" title="Undo (Ctrl+Z)" disabled>&#10554;</button>
+      <button id="btn-redo" class="nav-btn" title="Redo (Ctrl+Y)" disabled>&#10555;</button>
+      <span id="current-file-name" class="file-label">No file open</span>
+      <span id="dirty-dot" class="dirty-dot" title="Unsaved changes"></span>
+    </div>
+    <div id="toolbar-center">
+      <button id="btn-prev" class="nav-btn" title="Previous slide">&#8592;</button>
+      <span id="slide-counter">— / —</span>
+      <button id="btn-next" class="nav-btn" title="Next slide">&#8594;</button>
+    </div>
+    <div id="toolbar-voice">
+      <button id="btn-mic" class="voice-btn" title="Add a note for this slide" disabled>&#9679; Note</button>
+      <button id="btn-review" class="review-btn" title="Review all slide notes" disabled>Review Notes</button>
+    </div>
+    <div id="toolbar-right">
+      <label id="edit-toggle-label" class="toggle-pill">
+        <input type="checkbox" id="toggle-edit"/>
+        <span>Edit Mode</span>
+      </label>
+      <button id="btn-save" class="btn-primary" disabled>Save</button>
+      <button id="btn-save-as" class="btn-secondary" disabled>Save As</button>
+    </div>
+  </div>
+
+  <div id="note-strip" style="display:none">
+    <div id="note-strip-label"></div>
+    <textarea id="note-input" placeholder="Type your feedback for this slide…" rows="2"></textarea>
+    <div id="note-strip-actions">
+      <button id="btn-mic-fill" class="btn-mic-fill" title="Dictate via microphone">&#9679; Dictate</button>
+      <button id="btn-save-note" class="btn-primary">Save Note</button>
+      <button id="btn-cancel-note" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+
+  <div id="editor-area">
+    <div id="iframe-wrapper">
+      <iframe id="deck-frame" title="Deck preview"></iframe>
+    </div>
+    <div id="no-file-overlay">
+      <div class="welcome-box">
+        <div class="welcome-icon">🎯</div>
+        <h2>Deck Editor</h2>
+        <p>Open an HTML deck file to start editing text, numbers, and colors directly — no Claude prompting needed.</p>
+        <div class="welcome-actions">
+          <button id="welcome-open-file">Open Deck File</button>
+          <button id="welcome-open-folder">Browse Folder</button>
+        </div>
+        <small>Default folder: Business/Collateral/SalesDecks</small>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== RIGHT SIDEBAR ===== -->
+<div id="sidebar-right">
+  <div id="prop-header">Properties</div>
+
+  <!-- Theme Colors — shown when a file is loaded -->
+  <div id="theme-section" style="display:none">
+    <div id="theme-header">Theme Colors</div>
+    <div id="theme-vars"></div>
+  </div>
+
+  <div id="prop-empty" class="empty-state">
+    <span>No element selected</span>
+    <small>Enable Edit Mode, then click any text to inspect</small>
+  </div>
+
+  <div id="prop-panel" style="display:none">
+
+    <div class="prop-group">
+      <label class="prop-label">Font Size</label>
+      <div class="prop-row">
+        <input type="range" id="prop-size-range" min="8" max="120" step="1"/>
+        <input type="number" id="prop-size-val" min="8" max="120" step="1" class="prop-number"/>
+        <span class="prop-unit">px</span>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <label class="prop-label">Text Color</label>
+      <div class="prop-row">
+        <input type="color" id="prop-color" class="prop-color"/>
+        <input type="text" id="prop-color-hex" class="prop-hex" maxlength="7" placeholder="#000000"/>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <label class="prop-label">Background</label>
+      <div class="prop-row">
+        <input type="color" id="prop-bg" class="prop-color"/>
+        <input type="text" id="prop-bg-hex" class="prop-hex" maxlength="7" placeholder="transparent"/>
+        <button id="prop-bg-clear" class="btn-xs" title="Clear background">✕</button>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <label class="prop-label">Font Weight</label>
+      <select id="prop-weight" class="prop-select">
+        <option value="300">Light (300)</option>
+        <option value="400">Normal (400)</option>
+        <option value="500">Medium (500)</option>
+        <option value="600">Semi-Bold (600)</option>
+        <option value="700">Bold (700)</option>
+        <option value="800">Extra Bold (800)</option>
+      </select>
+    </div>
+
+    <div class="prop-group">
+      <label class="prop-label">Text Align</label>
+      <div class="prop-row">
+        <button class="align-btn" data-align="left" title="Left">&#8676;</button>
+        <button class="align-btn" data-align="center" title="Center">&#8677;</button>
+        <button class="align-btn" data-align="right" title="Right">&#8678;</button>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <label class="prop-label">Style</label>
+      <div class="prop-row">
+        <button id="prop-bold" class="style-btn" title="Bold"><b>B</b></button>
+        <button id="prop-italic" class="style-btn" title="Italic"><i>I</i></button>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <label class="prop-label">Line Height</label>
+      <div class="prop-row">
+        <input type="range" id="prop-lh-range" min="0.8" max="3" step="0.05"/>
+        <input type="number" id="prop-lh-val" min="0.8" max="3" step="0.05" class="prop-number"/>
+      </div>
+    </div>
+
+    <div id="prop-element-tag" class="prop-tag"></div>
+
+  </div>
+
+  <!-- Quick replace for find-and-replace across the whole file -->
+  <div id="find-replace-section">
+    <div id="fr-header">Find & Replace</div>
+    <input type="text" id="fr-find" placeholder="Find text…" class="fr-input"/>
+    <input type="text" id="fr-replace" placeholder="Replace with…" class="fr-input"/>
+    <div class="prop-row" style="gap:6px;margin-top:6px">
+      <button id="btn-replace-all" class="btn-secondary" style="flex:1">Replace All</button>
+    </div>
+    <div id="fr-result" class="fr-result"></div>
+  </div>
+
+</div>
+
+<!-- ===== FEEDBACK MODAL ===== -->
+<div id="feedback-modal" style="display:none">
+  <div id="feedback-modal-backdrop"></div>
+  <div id="feedback-modal-box">
+    <div id="feedback-modal-header">
+      <span>Slide Feedback Review</span>
+      <button id="btn-close-modal" title="Close">&#10005;</button>
+    </div>
+
+    <div id="feedback-notes-section">
+      <div class="modal-section-title">SLIDE NOTES</div>
+      <div id="feedback-notes-list"></div>
+      <div id="feedback-notes-empty" class="modal-empty" style="display:none">No notes recorded yet. Record voice notes on slides using the Note button.</div>
+      <div id="feedback-actions-row">
+        <button id="btn-generate-plan" class="btn-primary" disabled>Generate Plan</button>
+        <span id="feedback-status"></span>
+      </div>
+    </div>
+
+    <div id="feedback-triage-section" style="display:none">
+      <div id="feedback-triage-columns">
+        <div id="feedback-apply-col">
+          <div class="modal-section-title">APPLY NOW</div>
+          <div id="feedback-apply-list"></div>
+          <div id="feedback-apply-empty" class="modal-empty">No immediate changes suggested.</div>
+        </div>
+        <div id="feedback-code-col">
+          <div class="modal-section-title">TAKE TO CLAUDE CODE</div>
+          <div id="feedback-code-list"></div>
+          <div id="feedback-code-empty" class="modal-empty">No structural changes needed.</div>
+          <button id="btn-copy-prompt" class="btn-secondary" style="display:none;margin-top:12px">&#128203; Copy Claude Code Prompt</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

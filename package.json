@@ -1,0 +1,16 @@
+{
+  "name": "hyperdeck",
+  "version": "1.0.0",
+  "description": "HyperDeck — edit HTML presentation decks directly. Change text, colors, fonts, and apply AI-suggested changes without touching code.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test":  "playwright test"
+  },
+  "dependencies": {
+    "electron": "^31.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  }
+}
